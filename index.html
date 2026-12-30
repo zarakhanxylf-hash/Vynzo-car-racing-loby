@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#050b18" />
+  <title>VYNZO CAR RACING - Pro Lobby</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-touch-callout: none; }
+    body, html {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #050b18 url('https://i.ibb.co/SwfHpWnD/file-0000000000ac921199d23ab24bf9faba.png') center center / cover no-repeat;
+      font-family: system-ui, -apple-system, sans-serif; color: #fff;
+    }
+
+    /* ========== PORTRAIT WARNING ========== */
+    #rotate-warning {
+      display: none; position: fixed; inset: 0; z-index: 99999;
+      background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
+      color: #fff; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 24px;
+    }
+    @media screen and (orientation: portrait) {
+      #rotate-warning { display: flex !important; }
+    }
+    .phone-icon {
+      width: 64px; height: 108px; border: 4px solid #facc15; border-radius: 14px;
+      position: relative; margin-bottom: 22px;
+      box-shadow: 0 0 28px rgba(250, 204, 21, 0.5);
+      animation: rotatePhoneAnim 2.1s ease-in-out infinite;
+    }
+    .phone-icon::after {
+      content: ""; position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+      width: 10px; height: 10px; border-radius: 50%; background: #facc15;
+    }
+    @keyframes rotatePhoneAnim {
+      0%, 20% { transform: rotate(0deg); }
+      50%, 70% { transform: rotate(-90deg); }
+      100% { transform: rotate(0deg); }
+    }
+    .rotate-title { font-size: 21px; font-weight: 900; color: #facc15; margin-bottom: 8px; }
+    .rotate-desc { font-size: 13.5px; color: #cbd5e1; max-width: 290px; line-height: 1.5; margin-bottom: 18px; }
+    .rotate-btn {
+      padding: 12px 26px; border-radius: 30px; border: none;
+      background: linear-gradient(90deg, #facc15, #f97316);
+      color: #050b18; font-size: 13.5px; font-weight: 900; cursor: pointer;
+      box-shadow: 0 0 20px rgba(250, 204, 21, 0.45);
+    }
+
+    #bg-overlay {
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
+      background: radial-gradient(circle at center, rgba(5,11,24,0.02) 28%, rgba(5,11,24,0.72) 100%);
+    }
+    canvas {
+      position: fixed; inset: 0; z-index: 2;
+      display: block; width: 100%; height: 100%; touch-action: none;
+    }
+
+    @keyframes edgeGlow {
+      0%, 100% { box-shadow: 0 0 6px rgba(56,189,248,0.32), inset 0 0 5px rgba(56,189,248,0.1); border-color: rgba(56,189,248,0.45); }
+      50% { box-shadow: 0 0 14px rgba(250,204,21,0.58), inset 0 0 8px rgba(250,204,21,0.18); border-color: rgba(250,204,21,0.88); }
+    }
+    @keyframes starPassPulse {
+      0%, 100% { box-shadow: 0 0 10px rgba(250,204,21,0.55), 0 0 20px rgba(249,115,22,0.35); transform: scale(1); }
+      50% { box-shadow: 0 0 18px rgba(250,204,21,0.9), 0 0 28px rgba(249,115,22,0.65); transform: scale(1.03); }
+    }
+
+    /* ========== LOGO & LOADER ========== */
+    #game-logo-wrap {
+      position: fixed; top: 6px; right: 94px;
+      z-index: 32; pointer-events: none; display: flex; align-items: center;
+    }
+    #game-logo-img {
+      height: 46px; width: auto; object-fit: contain;
+      filter: drop-shadow(0 2px 10px rgba(0,0,0,0.9)) drop-shadow(0 0 8px rgba(56,189,248,0.45));
+    }
+    #loader {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(5, 11, 24, 0.96);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity 0.3s ease;
+    }
+    #loader-logo {
+      width: 112px; height: auto; margin-bottom: 12px;
+      filter: drop-shadow(0 0 18px rgba(56,189,248,0.55));
+    }
+    .spinner {
+      width: 42px; height: 42px; border-radius: 50%;
+      border: 3px solid rgba(250,204,21,0.2);
+      border-top-color: #facc15; border-right-color: #38bdf8;
+      animation: spin 0.8s linear infinite; margin-bottom: 10px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #load-status { font-size: 12px; color: #94a3b8; font-weight: 700; letter-spacing: 0.5px; }
+
+    /* ========== TOP BAR ========== */
+    #top-bar {
+      position: fixed; top: 8px; left: 12px; right: 12px; z-index: 30;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      pointer-events: none;
+    }
+    .top-left, .top-center, .top-right { display: flex; align-items: center; gap: 8px; pointer-events: auto; }
+    .profile-box {
+      display: flex; align-items: center; gap: 9px; cursor: pointer;
+      padding: 4px 12px 4px 5px; border-radius: 10px;
+      background: rgba(15,23,42,0.85); backdrop-filter: blur(8px);
+      border: 1px solid rgba(250,204,21,0.5);
+      animation: edgeGlow 3.2s ease-in-out infinite;
+    }
+    .profile-box:active { transform: scale(0.95); }
+    .avatar {
+      width: 34px; height: 34px; border-radius: 8px; overflow: hidden;
+      background: linear-gradient(135deg, #38bdf8, #a855f7);
+      display: flex; align-items: center; justify-content: center; font-size: 17px;
+      border: 1.5px solid #facc15;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .p-info h4 { font-size: 12.5px; font-weight: 900; color: #fff; letter-spacing: 0.3px; }
+    .p-info p { font-size: 9px; color: #38bdf8; font-weight: 700; }
+    .currency-pill {
+      display: flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 10px;
+      background: rgba(15,23,42,0.88); backdrop-filter: blur(8px);
+      border: 1px solid rgba(250,204,21,0.55);
+      font-size: 12.5px; font-weight: 900; color: #facc15;
+      box-shadow: 0 0 12px rgba(250,204,21,0.28);
+    }
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 10px; border: 1px solid rgba(56,189,248,0.45);
+      background: rgba(15,23,42,0.85); color: #fff; font-size: 15px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; backdrop-filter: blur(8px);
+      animation: edgeGlow 4s ease-in-out infinite;
+    }
+    .icon-btn:active { transform: scale(0.92); background: #38bdf8; color: #050b18; }
+
+    /* ========== LEFT MENU & STAR PASS (BOOYAH PASS STYLE) ========== */
+    #left-menu {
+      position: fixed; top: 62px; left: 12px; z-index: 25;
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .star-pass-btn {
+      display: flex; align-items: center; gap: 8px; width: 146px;
+      padding: 9px 11px; border-radius: 10px; cursor: pointer;
+      background: linear-gradient(135deg, #facc15 0%, #f97316 55%, #ef4444 100%);
+      border: 1.5px solid #fef08a;
+      color: #050b18; font-size: 11px; font-weight: 900; letter-spacing: 0.7px; text-transform: uppercase;
+      animation: starPassPulse 2.4s ease-in-out infinite;
+      position: relative;
+    }
+    .star-pass-btn .sp-badge {
+      position: absolute; top: -6px; right: -4px;
+      padding: 2px 5px; border-radius: 6px; font-size: 8px; font-weight: 900;
+      background: #0f172a; color: #facc15; border: 1px solid #facc15;
+    }
+    .menu-btn {
+      display: flex; align-items: center; gap: 8px; width: 146px;
+      padding: 7px 11px; border-radius: 8px; cursor: pointer;
+      background: rgba(15,23,42,0.86); backdrop-filter: blur(6px);
+      border-left: 3px solid #facc15;
+      border-top: 1px solid rgba(56,189,248,0.35);
+      border-right: 1px solid rgba(56,189,248,0.35);
+      border-bottom: 1px solid rgba(56,189,248,0.35);
+      color: #f8fafc; font-size: 10.5px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase;
+      animation: edgeGlow 3.6s ease-in-out infinite;
+      transition: transform 0.12s;
+    }
+    .menu-btn:active { transform: scale(0.94); background: rgba(250,204,21,0.28); }
+    .menu-btn span { font-size: 13.5px; }
+
+    /* ========== ARROWS, MAP CARD & CHAT ========== */
+    .nav-arrow {
+      position: fixed; top: 48%; transform: translateY(-50%); z-index: 25;
+      width: 38px; height: 38px; border-radius: 50%;
+      background: rgba(15,23,42,0.8); border: 1.5px solid rgba(56,189,248,0.7);
+      color: #38bdf8; font-size: 20px; font-weight: 900; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 12px rgba(56,189,248,0.38);
+    }
+    .nav-arrow:active { transform: translateY(-50%) scale(0.88); }
+    #prev-car { left: 168px; }
+    #next-car { right: 174px; }
+
+    #map-preview-card {
+      position: fixed; bottom: 86px; right: 14px; z-index: 28;
+      width: 156px; border-radius: 10px; overflow: hidden; cursor: pointer;
+      background: rgba(15,23,42,0.92);
+      border: 1.5px solid rgba(250,204,21,0.75);
+      animation: edgeGlow 3.5s ease-in-out infinite;
+    }
+    #map-preview-img { width: 100%; height: 64px; object-fit: cover; display: block; }
+    .map-card-info { padding: 5px 8px; }
+    .map-card-info h5 { font-size: 10px; font-weight: 900; color: #facc15; text-transform: uppercase; }
+    .map-card-info p { font-size: 9px; color: #cbd5e1; }
+
+    #chat-mini-bar {
+      position: fixed; bottom: 52px; left: 12px; z-index: 30;
+      width: 280px; max-width: 56vw;
+      padding: 6px 10px; border-radius: 8px; cursor: pointer;
+      background: rgba(15,23,42,0.88); backdrop-filter: blur(8px);
+      border: 1px solid rgba(56,189,248,0.5);
+      display: flex; align-items: center; gap: 7px;
+      font-size: 11px; color: #e2e8f0;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      box-shadow: 0 0 10px rgba(56,189,248,0.22);
+    }
+    #chat-mini-bar strong { color: #38bdf8; }
+
+    /* ========== BOTTOM BAR & START BUTTON ========== */
+    #bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 28;
+      height: 46px; padding-left: 10px; padding-right: 175px;
+      background: linear-gradient(90deg, rgba(5,11,24,0.96) 0%, rgba(15,23,42,0.9) 100%);
+      border-top: 1px solid rgba(56,189,248,0.32);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .nav-tab {
+      flex: 1; height: 100%; border: none; background: transparent;
+      color: #cbd5e1; font-size: 10px; font-weight: 800; letter-spacing: 0.5px;
+      display: flex; align-items: center; justify-content: center; gap: 4px;
+      cursor: pointer; border-bottom: 2px solid transparent;
+    }
+    .nav-tab.active {
+      color: #facc15; border-bottom-color: #facc15;
+      background: rgba(250,204,21,0.1);
+      text-shadow: 0 0 8px rgba(250,204,21,0.6);
+    }
+
+    #btn-start-png {
+      position: fixed; bottom: 4px; right: 10px; z-index: 35;
+      width: 162px; cursor: pointer;
+      filter: drop-shadow(0 0 14px rgba(250,204,21,0.65));
+      animation: startPulse 2.1s ease-in-out infinite;
+    }
+    @keyframes startPulse {
+      0%, 100% { filter: drop-shadow(0 0 10px rgba(250,204,21,0.55)); transform: scale(1); }
+      50% { filter: drop-shadow(0 0 22px rgba(56,189,248,0.88)); transform: scale(1.03); }
+    }
+    #btn-start-png:active { transform: scale(0.93); }
+
+    #car-info-pill {
+      position: fixed; bottom: 52px; left: 50%; transform: translateX(-50%);
+      z-index: 20; padding: 4px 14px; border-radius: 16px;
+      background: rgba(15,23,42,0.86); border: 1px solid rgba(56,189,248,0.5);
+      font-size: 11px; font-weight: 800; color: #f8fafc; white-space: nowrap;
+      pointer-events: none;
+    }
+    #toast {
+      display: none; position: fixed; top: 56px; left: 50%; transform: translateX(-50%);
+      z-index: 250; padding: 7px 16px; border-radius: 20px;
+      background: linear-gradient(90deg, #22c55e, #0ea5e9); color: #052e16;
+      font-size: 12px; font-weight: 900; box-shadow: 0 6px 20px rgba(34,197,94,0.5);
+    }
+
+    /* ========== MODALS ========== */
+    .modal-bg {
+      display: none; position: fixed; inset: 0; z-index: 150;
+      background: rgba(5,11,24,0.86); backdrop-filter: blur(8px);
+      align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 680px; padding: 18px; border-radius: 18px;
+      background: rgba(15,23,42,0.97);
+      border: 1.5px solid rgba(56,189,248,0.55);
+      box-shadow: 0 18px 48px rgba(0,0,0,0.85);
+      max-height: 92vh; overflow-y: auto;
+    }
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 12px; padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    .modal-head h2 { font-size: 16px; font-weight: 900; color: #facc15; letter-spacing: 0.8px; }
+    .close-btn {
+      width: 30px; height: 30px; border-radius: 50%; border: none;
+      background: rgba(255,255,255,0.14); color: #fff; font-size: 15px; cursor: pointer;
+    }
+    .form-group { margin-bottom: 10px; text-align: left; }
+    .form-group label { display: block; font-size: 11px; color: #cbd5e1; margin-bottom: 4px; font-weight: 700; }
+    .form-input {
+      width: 100%; padding: 9px 12px; border-radius: 10px;
+      border: 1px solid rgba(56,189,248,0.45);
+      background: rgba(5,11,24,0.9); color: #fff; font-size: 12.5px; outline: none;
+    }
+    .dp-preview-wrap { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .dp-circle {
+      width: 56px; height: 56px; border-radius: 12px; overflow: hidden;
+      border: 2px solid #facc15; background: rgba(30,41,59,0.9);
+      display: flex; align-items: center; justify-content: center; font-size: 24px;
+    }
+    .dp-circle img { width: 100%; height: 100%; object-fit: cover; }
+    .primary-btn {
+      width: 100%; padding: 10px; border-radius: 10px; border: none; cursor: pointer;
+      background: linear-gradient(90deg, #38bdf8, #a855f7); color: #fff;
+      font-size: 13px; font-weight: 900; letter-spacing: 1px; margin-top: 6px;
+    }
+    .terms-body { font-size: 11.5px; color: #cbd5e1; line-height: 1.55; }
+    .terms-body h4 { color: #38bdf8; margin-top: 8px; margin-bottom: 3px; font-size: 12.5px; }
+
+    /* 3-Map Mode Grid */
+    .mode-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 560px) { .mode-grid { grid-template-columns: 1fr; } }
+    .mode-card {
+      border-radius: 14px; overflow: hidden; cursor: pointer;
+      background: rgba(30,41,59,0.82); border: 1.5px solid rgba(255,255,255,0.16);
+    }
+    .mode-card:active { border-color: #facc15; transform: scale(0.98); }
+    .mode-card img { width: 100%; height: 100px; object-fit: cover; display: block; }
+    .mode-body { padding: 9px 10px; }
+    .mode-body h3 { font-size: 13px; font-weight: 900; color: #f8fafc; margin-bottom: 2px; }
+    .mode-body p { font-size: 10px; color: #94a3b8; margin-bottom: 7px; }
+    .mode-play {
+      display: inline-block; padding: 4px 10px; border-radius: 7px;
+      background: #facc15; color: #0f172a; font-size: 10px; font-weight: 900;
+    }
+
+    /* Garage Filter Tabs */
+    .filter-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+    .f-tab {
+      flex: 1; padding: 7px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(30,41,59,0.7); color: #cbd5e1; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .f-tab.active { background: #38bdf8; color: #050b18; border-color: #38bdf8; }
+
+    #chat-messages {
+      height: 190px; overflow-y: auto; padding: 10px; border-radius: 12px;
+      background: rgba(5,11,24,0.72); border: 1px solid rgba(255,255,255,0.1);
+      margin-bottom: 10px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .chat-msg {
+      padding: 6px 10px; border-radius: 8px; font-size: 11.5px; line-height: 1.35;
+      background: rgba(30,41,59,0.85); border-left: 2px solid #38bdf8;
+    }
+    .chat-msg.me { border-left-color: #facc15; background: rgba(250,204,21,0.12); }
+    .chat-msg strong { color: #38bdf8; margin-right: 4px; }
+    .chat-msg.me strong { color: #facc15; }
+    .chat-input-row { display: flex; gap: 8px; }
+    #chat-input {
+      flex: 1; padding: 9px 12px; border-radius: 10px;
+      border: 1px solid rgba(56,189,248,0.45);
+      background: rgba(5,11,24,0.9); color: #fff; font-size: 12px; outline: none;
+    }
+    #chat-send {
+      padding: 9px 16px; border-radius: 10px; border: none;
+      background: #38bdf8; color: #050b18; font-size: 12px; font-weight: 900; cursor: pointer;
+    }
+    .upg-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 11px 14px; border-radius: 12px; margin-bottom: 10px;
+      background: rgba(30,41,59,0.82); border: 1px solid rgba(255,255,255,0.14);
+    }
+    .upg-info h4 { font-size: 13.5px; color: #f8fafc; }
+    .upg-info p { font-size: 10.5px; color: #94a3b8; }
+    .upg-buy {
+      padding: 7px 13px; border-radius: 9px; border: none; cursor: pointer;
+      background: #facc15; color: #0f172a; font-size: 11px; font-weight: 900;
+    }
+    .upg-buy:disabled { background: rgba(148,163,184,0.25); color: #94a3b8; }
+  </style>
+</head>
+<body>
+
+  <!-- Free Fire Style Portrait Rotate Warning -->
+  <div id="rotate-warning">
+    <div class="phone-icon"></div>
+    <div class="rotate-title">আপনার মোবাইলকে রোটেট করুন</div>
+    <div class="rotate-desc">
+      মোবাইল সোজা করে লবিতে থাকা যাবে না। ফুল-স্ক্রিন গেমিংয়ের জন্য দয়া করে আপনার মোবাইলটি আড়াআড়ি (Landscape) করে ধরুন।
+    </div>
+    <button class="rotate-btn" id="btn-force-rotate">ফুল-স্ক্রিন রোটেট করুন</button>
+  </div>
+
+  <div id="bg-overlay"></div>
+
+  <!-- Top-Right Custom PNG Logo -->
+  <div id="game-logo-wrap">
+    <img id="game-logo-img" src="https://i.ibb.co/yBGSvnQs/a3b7778e0643515bdae79bc3abe6639e90b015e251d2e90c08056ec5140a8058.png" alt="VYNZO CAR RACING" />
+  </div>
+
+  <!-- Loading Overlay -->
+  <div id="loader">
+    <img id="loader-logo" src="https://i.ibb.co/yBGSvnQs/a3b7778e0643515bdae79bc3abe6639e90b015e251d2e90c08056ec5140a8058.png" alt="VYNZO CAR RACING" />
+    <div class="spinner"></div>
+    <div id="load-status">Loading Supercar Lobby...</div>
+  </div>
+
+  <!-- Top Bar -->
+  <div id="top-bar">
+    <div class="top-left">
+      <div class="profile-box" id="open-profile-edit" title="Edit Profile">
+        <div class="avatar" id="top-avatar">🏎️</div>
+        <div class="p-info">
+          <h4 id="player-name-disp">Player</h4>
+          <p id="player-uid-disp">ID: VYNZO-1001</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="top-center">
+      <div class="currency-pill" id="coin-display">🪙 6,000</div>
+    </div>
+
+    <div class="top-right">
+      <button class="icon-btn" id="btn-bgm" title="Music">🔊</button>
+      <button class="icon-btn" id="btn-full" title="Fullscreen">⛶</button>
+    </div>
+  </div>
+
+  <div id="toast">🎁 +10 Coins Added!</div>
+
+  <!-- Left Menu (with Booyah Pass style STAR PASS) -->
+  <div id="left-menu">
+    <button class="star-pass-btn" id="menu-star-pass">
+      <span>⭐</span> STAR PASS
+      <span class="sp-badge">S1</span>
+    </button>
+    <button class="menu-btn" id="menu-garage"><span>🚗</span> My Garage</button>
+    <button class="menu-btn" id="menu-upgrade"><span>🔧</span> Upgrade</button>
+    <button class="menu-btn" id="menu-world"><span>💬</span> World Chat</button>
+    <button class="menu-btn" id="menu-modes"><span>🗺️</span> 3 Maps</button>
+    <button class="menu-btn" id="menu-terms"><span>📜</span> Terms</button>
+  </div>
+
+  <!-- 3D Car Switch Arrows -->
+  <button class="nav-arrow" id="prev-car">‹</button>
+  <button class="nav-arrow" id="next-car">›</button>
+
+  <!-- Current Car Floating Pill -->
+  <div id="car-info-pill">GR Supra Adro</div>
+
+  <!-- Right Map Preview Card -->
+  <div id="map-preview-card">
+    <img id="map-preview-img" src="https://i.ibb.co/YFCkWWn9/file-00000000cfcc92129922685cc811b78a.png" alt="Maps" />
+    <div class="map-card-info">
+      <h5>3 Maps Ready</h5>
+      <p>City • Alps • NY Night</p>
+    </div>
+  </div>
+
+  <!-- World Chat Mini Bar -->
+  <div id="chat-mini-bar">
+    <span>💬</span>
+    <span id="chat-preview"><strong>World:</strong> Tap to chat with online players...</span>
+  </div>
+
+  <!-- Bottom Navigation Bar -->
+  <div id="bottom-bar">
+    <button class="nav-tab active" id="tab-home">🏠 HOME</button>
+    <button class="nav-tab" id="tab-garage">🚗 GARAGE</button>
+    <button class="nav-tab" id="tab-star-pass">⭐ PASS</button>
+    <button class="nav-tab" id="tab-upgrade">🔧 UPGRADE</button>
+    <button class="nav-tab" id="tab-chat">💬 CHAT</button>
+  </div>
+
+  <!-- Custom PNG START Button -->
+  <img id="btn-start-png" src="https://i.ibb.co/kgLzg1JD/file-00000000eaa491f88e79566aee5d39fc.png" alt="START" />
+
+  <!-- Profile Setup / Edit Modal -->
+  <div class="modal-bg" id="profile-modal">
+    <div class="modal-box" style="max-width:400px;">
+      <div class="modal-head">
+        <h2>👤 Player Profile</h2>
+        <button class="close-btn" id="close-profile" style="display:none;">✕</button>
+      </div>
+      <div class="dp-preview-wrap">
+        <div class="dp-circle" id="modal-dp-preview">🏎️</div>
+        <div style="flex:1;">
+          <label style="display:block;font-size:11px;color:#cbd5e1;margin-bottom:4px;font-weight:700;">Profile Photo (DP)</label>
+          <input type="file" id="inp-dp" accept="image/*" style="font-size:11px;color:#cbd5e1;width:100%;" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Your Name (Shown in Lobby)</label>
+        <input type="text" id="inp-name" class="form-input" placeholder="Enter your name..." maxlength="18" />
+      </div>
+      <div class="form-group">
+        <label>Date of Birth</label>
+        <input type="date" id="inp-dob" class="form-input" />
+      </div>
+      <button class="primary-btn" id="save-profile-btn">ENTER LOBBY</button>
+    </div>
+  </div>
+
+  <!-- Star Pass Modal (Placeholder until you link your dedicated Star Pass page) -->
+  <div class="modal-bg" id="star-pass-modal">
+    <div class="modal-box" style="max-width:460px;">
+      <div class="modal-head">
+        <h2>⭐ VYNZO STAR PASS — Season 1</h2>
+        <button class="close-btn" id="close-star-pass">✕</button>
+      </div>
+      <div style="padding:14px;border-radius:14px;background:linear-gradient(135deg,rgba(250,204,21,0.18),rgba(249,115,22,0.12));border:1px solid rgba(250,204,21,0.45);margin-bottom:12px;">
+        <h3 style="font-size:15px;color:#facc15;margin-bottom:6px;">🔥 Exclusive Rewards & Supercars</h3>
+        <p style="font-size:11.5px;color:#e2e8f0;line-height:1.5;">
+          Complete racing tasks across City Pro, Alps Mountain & New York Night to unlock Star Pass levels, bonus coins, and exclusive vehicles!
+        </p>
+      </div>
+      <div style="font-size:11px;color:#94a3b8;margin-bottom:10px;text-align:center;">
+        Notun Star Pass page banano hole code-er <code>STAR_PASS_URL</code>-e link bosiye dilei direct open hobe.
+      </div>
+      <button class="primary-btn" id="btn-open-pass-page" style="background:linear-gradient(90deg,#facc15,#f97316);color:#050b18;">
+        ⭐ OPEN STAR PASS (COMING SOON)
+      </button>
+    </div>
+  </div>
+
+  <!-- Garage / My Collection Modal (Filter: All / Owned / Locked) -->
+  <div class="modal-bg" id="garage-list-modal">
+    <div class="modal-box" style="max-width:480px;">
+      <div class="modal-head">
+        <h2>🚗 My Garage & Collection</h2>
+        <button class="close-btn" id="close-garage-list">✕</button>
+      </div>
+      <div class="filter-tabs">
+        <button class="f-tab active" data-filter="all">ALL (7)</button>
+        <button class="f-tab" data-filter="owned">OWNED</button>
+        <button class="f-tab" data-filter="locked">LOCKED</button>
+      </div>
+      <div id="car-list-container" style="display:flex;flex-direction:column;gap:8px;max-height:56vh;overflow-y:auto;padding-right:4px;"></div>
+    </div>
+  </div>
+
+  <!-- 3-Map Mode Selector Modal -->
+  <div class="modal-bg" id="mode-modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>🏁 Select Map & Start Race</h2>
+        <button class="close-btn" id="close-mode">✕</button>
+      </div>
+      <div class="mode-grid">
+        <div class="mode-card" id="mode-city">
+          <img src="https://i.ibb.co/RGQ1bPxr/1798201962440.jpg" alt="City Pro Mode" />
+          <div class="mode-body">
+            <h3>🌆 City Pro Mode</h3>
+            <p>High-speed Tokyo city racing with multiplayer & no bots.</p>
+            <span class="mode-play">PLAY NOW →</span>
+          </div>
+        </div>
+        <div class="mode-card" id="mode-mountain">
+          <img src="https://i.ibb.co/zTy7MNfc/1798201958536.jpg" alt="Mountain Mode" />
+          <div class="mode-body">
+            <h3>🏔️ Mountain Mode</h3>
+            <p>Thrilling off-road Alps mountain hill climb racing.</p>
+            <span class="mode-play">PLAY NOW →</span>
+          </div>
+        </div>
+        <div class="mode-card" id="mode-ny">
+          <img src="https://i.ibb.co/YFCkWWn9/file-00000000cfcc92129922685cc811b78a.png" alt="New York Night" />
+          <div class="mode-body">
+            <h3>🌃 New York Night</h3>
+            <p>Asphalt 5 neon night city drive with smooth & ultra graphics.</p>
+            <span class="mode-play">PLAY NOW →</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- World Chat Modal -->
+  <div class="modal-bg" id="chat-modal">
+    <div class="modal-box" style="max-width:540px;">
+      <div class="modal-head">
+        <h2>🌍 World Chat (Online Players)</h2>
+        <button class="close-btn" id="close-chat">✕</button>
+      </div>
+      <div id="chat-messages">
+        <div class="chat-msg"><strong>System:</strong> Welcome to VYNZO CAR RACING World Chat!</div>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" id="chat-input" placeholder="Type a message..." maxlength="120" />
+        <button id="chat-send">SEND</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Terms Modal -->
+  <div class="modal-bg" id="terms-modal">
+    <div class="modal-box" style="max-width:500px;">
+      <div class="modal-head">
+        <h2>📜 Terms & Conditions</h2>
+        <button class="close-btn" id="close-terms">✕</button>
+      </div>
+      <div class="terms-body">
+        <h4>1. Fair Play & Lobby Rules</h4>
+        <p>VYNZO CAR RACING is an entertainment-only 3D racing game. Keep World Chat respectful—no abusive language or spam.</p>
+        <h4>2. Profile, UID & Owned Vehicles</h4>
+        <p>Your display name, player ID, DP, and unlocked vehicles are stored locally on your device for lobby display.</p>
+        <h4>3. Virtual Coins & Star Pass</h4>
+        <p>All coins, upgrades, and Star Pass rewards are virtual in-game items with no real-world monetary value.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upgrade Modal -->
+  <div class="modal-bg" id="upgrade-modal">
+    <div class="modal-box" style="max-width:500px;"></div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+    import { getDatabase, ref, push, onChildAdded, query, limitToLast } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+
+    // ==================== CONFIG & URLS ====================
+    const FIREBASE_DB_URL = "https://vynzo-clocktower-default-rtdb.asia-southeast1.firebasedatabase.app/";
+    const CITY_MODE_URL = "https://zarakhanxylf-hash.github.io/index.html/";
+    const MOUNTAIN_MODE_URL = "https://zarakhanxylf-hash.github.io/Mountain-car-racing-/";
+    const NY_MODE_URL = "https://zarakhanxylf-hash.github.io/vynzo-3d-car-game-/";
+    const DANCER_URL = "https://raw.githubusercontent.com/zarakhanxylf-hash/New-model-map-charector-/main/sayuri_dans.glb";
+
+    // Notun Star Pass (Booyah Pass style) page banale sudhu ei link-ta bosiye dao:
+    const STAR_PASS_URL = ""; // Example: "https://zarakhanxylf-hash.github.io/vynzo-star-pass/"
+
+    // 7 Vehicles with Ownership Price (0 = Free/Starter Owned)
+    const CARS = [
+      { key: "supra", name: "GR Supra Adro", tag: "Widebody • Sports", price: 0, scaleLen: 5.0, rotY: Math.PI, url: "https://huggingface.co/datasets/zaeamlh/Map/resolve/main/2025_toyota_gr_supra_adro_widebody_kit.glb" },
+      { key: "nissan", name: "Veilside Nissan Z", tag: "Drift Edition", price: 0, scaleLen: 5.0, rotY: Math.PI, url: "https://huggingface.co/datasets/zaeamlh/Map/resolve/main/2023_veilside_hans_nissan_z_rz34_ffz400.glb" },
+      { key: "ferrari", name: "Ferrari FXX-K", tag: "Track Hypercar", price: 4500, scaleLen: 5.2, rotY: Math.PI, url: "https://huggingface.co/datasets/zaeamlh/Map/resolve/main/lego_technic_ferrari_fxx_k_42212.glb" },
+      { key: "cybertruck", name: "Tesla Cybertruck", tag: "Electric • 2024", price: 5000, scaleLen: 5.4, rotY: 0, url: "https://raw.githubusercontent.com/zarakhanxylf-hash/New-model-map-charector-/main/tesla_cybertruck_foundation_series_2024.glb" },
+      { key: "corvette", name: "Chevrolet Corvette C1", tag: "Classic • 1960", price: 3500, scaleLen: 5.0, rotY: Math.PI, url: "https://raw.githubusercontent.com/zarakhanxylf-hash/New-model-map-charector-/main/1960_chevrolet_corvette_c1.glb" },
+      { key: "police_van", name: "Police Transporter", tag: "Special Unit", price: 4000, scaleLen: 5.3, rotY: Math.PI, url: "https://raw.githubusercontent.com/zarakhanxylf-hash/New-model-map-charector-/main/police_car_-_belgian_vw_transporter.glb" },
+      { key: "algerian_bus", name: "Van Hool A500 Bus", tag: "Heavy City Bus", price: 3000, scaleLen: 6.2, rotY: Math.PI, url: "https://raw.githubusercontent.com/zarakhanxylf-hash/Home-/main/van_hool_a500_algerian_bus.glb" }
+    ];
+
+    // Unique Player ID & Owned Cars List (ID-wise saved locally)
+    let playerUid = localStorage.getItem('vynzo_player_uid');
+    if (!playerUid) {
+      playerUid = 'VYNZO-' + Math.floor(10000 + Math.random() * 89999);
+      localStorage.setItem('vynzo_player_uid', playerUid);
+    }
+    document.getElementById('player-uid-disp').textContent = 'ID: ' + playerUid;
+
+    let ownedCars = ['supra', 'nissan'];
+    try {
+      const savedOwned = JSON.parse(localStorage.getItem('vynzo_owned_cars') || 'null');
+      if (Array.isArray(savedOwned) && savedOwned.length > 0) ownedCars = savedOwned;
+    } catch {}
+    const saveOwnedCars = () => localStorage.setItem('vynzo_owned_cars', JSON.stringify(ownedCars));
+    const isCarOwned = (key) => ownedCars.includes(key);
+
+    let currentIdx = Number(localStorage.getItem('vynzo_last_car')) || 0;
+        // ==================== OFFLINE CACHE SYSTEM (INDEXEDDB) ====================
+    const LOBBY_DB = 'VynzoLobbyCacheV1';
+    const LOBBY_STORE = 'models';
+
+    function openLobbyDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(LOBBY_DB, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(LOBBY_STORE)) db.createObjectStore(LOBBY_STORE);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function getCachedModel(url) {
+      try {
+        const db = await openLobbyDB();
+        return await new Promise((resolve) => {
+          const req = db.transaction(LOBBY_STORE, 'readonly').objectStore(LOBBY_STORE).get(url);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch { return null; }
+    }
+
+    async function saveCachedModel(url, blob) {
+      try {
+        const db = await openLobbyDB();
+        db.transaction(LOBBY_STORE, 'readwrite').objectStore(LOBBY_STORE).put(blob, url);
+      } catch {}
+    }
+
+    async function fetchModelWithCache(url) {
+      const cached = await getCachedModel(url);
+      if (cached) return { blobUrl: URL.createObjectURL(cached), fromCache: true };
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Network error');
+      const blob = await res.blob();
+      await saveCachedModel(url, blob);
+      return { blobUrl: URL.createObjectURL(blob), fromCache: false };
+    }
+
+    // ==================== IMMERSIVE FULLSCREEN & LANDSCAPE LOCK ====================
+    function lockImmersiveLandscape() {
+      const el = document.documentElement;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
+      if (req) {
+        req.call(el, { navigationUI: "hide" }).then(() => {
+          if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('landscape').catch(() => {});
+          }
+        }).catch(() => {});
+      } else if (screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock('landscape').catch(() => {});
+      }
+    }
+    document.getElementById('btn-full')?.addEventListener('click', lockImmersiveLandscape);
+    document.getElementById('btn-force-rotate')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      lockImmersiveLandscape();
+    });
+    window.addEventListener('load', lockImmersiveLandscape);
+    window.addEventListener('touchstart', () => { lockImmersiveLandscape(); initLobbyBGM(); }, { once: true });
+    window.addEventListener('click', () => { lockImmersiveLandscape(); initLobbyBGM(); }, { once: true });
+
+    // ==================== AUDIO: CLICK SOUND & PRO GAMING BGM ====================
+    let audioCtx = null, bgmTimer = null, bgmStep = 0, bgmOn = true;
+
+    function ensureAudioCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    }
+
+    function playClickSound() {
+      try {
+        ensureAudioCtx();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(780, now);
+        osc.frequency.exponentialRampToValueAtTime(320, now + 0.06);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.07);
+      } catch {}
+    }
+
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('button, .menu-btn, .star-pass-btn, .nav-tab, .nav-arrow, .icon-btn, .profile-box, .mode-card, #map-preview-card, #chat-mini-bar, #btn-start-png, .close-btn, .primary-btn, .upg-buy, .f-tab')) {
+        playClickSound();
+      }
+    }, true);
+
+    const BASS_SEQ = [110, 110, 0, 110, 87.31, 87.31, 0, 98, 130.81, 130.81, 0, 110, 98, 98, 82.41, 0];
+    const LEAD_SEQ = [440, 0, 523.25, 0, 659.25, 0, 587.33, 523.25, 440, 0, 392, 0, 523.25, 0, 493.88, 0];
+
+    function initLobbyBGM() {
+      ensureAudioCtx();
+      if (bgmTimer) return;
+      bgmTimer = setInterval(() => {
+        if (!bgmOn || !audioCtx || audioCtx.state !== 'running') return;
+        const now = audioCtx.currentTime;
+        const i = bgmStep % BASS_SEQ.length; bgmStep++;
+        if (i % 4 === 0) {
+          const k = audioCtx.createOscillator(), g = audioCtx.createGain();
+          k.type = 'sine'; k.frequency.setValueAtTime(130, now);
+          k.frequency.exponentialRampToValueAtTime(35, now + 0.16);
+          g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          k.connect(g); g.connect(audioCtx.destination); k.start(now); k.stop(now + 0.19);
+        }
+        const bf = BASS_SEQ[i];
+        if (bf > 0) {
+          const b = audioCtx.createOscillator(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+          b.type = 'sawtooth'; b.frequency.setValueAtTime(bf, now);
+          f.type = 'lowpass'; f.frequency.setValueAtTime(480, now);
+          g.gain.setValueAtTime(0.05, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          b.connect(f); f.connect(g); g.connect(audioCtx.destination); b.start(now); b.stop(now + 0.23);
+        }
+        const lf = LEAD_SEQ[i];
+        if (lf > 0) {
+          const l = audioCtx.createOscillator(), g = audioCtx.createGain();
+          l.type = 'triangle'; l.frequency.setValueAtTime(lf, now);
+          g.gain.setValueAtTime(0.024, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          l.connect(g); g.connect(audioCtx.destination); l.start(now); l.stop(now + 0.25);
+        }
+      }, 210);
+    }
+    const bgmBtn = document.getElementById('btn-bgm');
+    if (bgmBtn) {
+      bgmBtn.addEventListener('click', (e) => {
+        e.stopPropagation(); initLobbyBGM();
+        bgmOn = !bgmOn; bgmBtn.textContent = bgmOn ? '🔊' : '🔇';
+      });
+    }
+
+    // ==================== PROFILE SETUP ====================
+    const profileModal = document.getElementById('profile-modal');
+    const closeProfileBtn = document.getElementById('close-profile');
+    const inpName = document.getElementById('inp-name');
+    const inpDob = document.getElementById('inp-dob');
+    const inpDp = document.getElementById('inp-dp');
+    const modalDpPreview = document.getElementById('modal-dp-preview');
+    const topAvatar = document.getElementById('top-avatar');
+    const nameDisp = document.getElementById('player-name-disp');
+
+    let playerName = localStorage.getItem('vynzo_player_name') || '';
+    let playerDob = localStorage.getItem('vynzo_player_dob') || '';
+    let playerDp = localStorage.getItem('vynzo_player_dp') || '';
+    let tempDpDataUrl = playerDp;
+
+    function applyProfileUI() {
+      nameDisp.textContent = playerName || 'Player';
+      if (playerDp) {
+        topAvatar.innerHTML = `<img src="${playerDp}" alt="DP" />`;
+        modalDpPreview.innerHTML = `<img src="${playerDp}" alt="DP" />`;
+      } else {
+        topAvatar.textContent = '🏎️';
+        modalDpPreview.textContent = '🏎️';
+      }
+      inpName.value = playerName;
+      inpDob.value = playerDob;
+    }
+    applyProfileUI();
+
+    if (!playerName || !playerDob) {
+      closeProfileBtn.style.display = 'none';
+      profileModal.classList.add('open');
+    }
+
+    inpDp.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const size = 160; canvas.width = size; canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, size, size);
+          tempDpDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+          modalDpPreview.innerHTML = `<img src="${tempDpDataUrl}" alt="DP" />`;
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('save-profile-btn').addEventListener('click', () => {
+      const n = inpName.value.trim(), d = inpDob.value;
+      if (!n) { showToast('⚠️ Please enter your name!'); return; }
+      if (!d) { showToast('⚠️ Please select your Date of Birth!'); return; }
+      playerName = n; playerDob = d; playerDp = tempDpDataUrl;
+      localStorage.setItem('vynzo_player_name', playerName);
+      localStorage.setItem('vynzo_player_dob', playerDob);
+      if (playerDp) { try { localStorage.setItem('vynzo_player_dp', playerDp); } catch {} }
+      applyProfileUI(); profileModal.classList.remove('open');
+      initLobbyBGM(); showToast(`👋 Welcome, ${playerName}!`);
+    });
+
+    document.getElementById('open-profile-edit').addEventListener('click', () => {
+      tempDpDataUrl = playerDp; applyProfileUI();
+      closeProfileBtn.style.display = 'block';
+      profileModal.classList.add('open');
+    });
+    closeProfileBtn.addEventListener('click', () => profileModal.classList.remove('open'));
+
+    // ==================== COINS & MATCH LAUNCH (WITH OWNED CHECK) ====================
+    let coins = Number(localStorage.getItem('vynzo_coins'));
+    if (isNaN(coins) || coins < 0) coins = 6000;
+    const coinDisp = document.getElementById('coin-display');
+    const toastEl = document.getElementById('toast');
+
+    function showToast(msg) {
+      toastEl.textContent = msg; toastEl.style.display = 'block';
+      clearTimeout(window._ltt);
+      window._ltt = setTimeout(() => { toastEl.style.display = 'none'; }, 3000);
+    }
+    function saveCoins() {
+      localStorage.setItem('vynzo_coins', String(coins));
+      if (coinDisp) coinDisp.textContent = `🪙 ${coins.toLocaleString()}`;
+    }
+    saveCoins();
+
+    (function checkMatchCoins() {
+      const startTime = Number(localStorage.getItem('vynzo_match_start'));
+      if (startTime > 0 && navigator.onLine) {
+        const blocks = Math.floor((Date.now() - startTime) / (5 * 60 * 1000));
+        if (blocks > 0) {
+          const earned = blocks * 500; coins += earned; saveCoins();
+          showToast(`🎁 +${earned} Coins added from your online match!`);
+        }
+      }
+      localStorage.removeItem('vynzo_match_start');
+    })();
+
+    setInterval(() => {
+      if (navigator.onLine) { coins += 10; saveCoins(); showToast('🎁 +10 Online Lobby Coins!'); }
+    }, 60 * 1000);
+
+    function launchMatch(baseUrl) {
+      const car = CARS[currentIdx];
+      if (!isCarOwned(car.key)) {
+        showToast(`🔒 Unlock ${car.name} in My Garage first!`);
+        openGarage();
+        return;
+      }
+      if (navigator.onLine) localStorage.setItem('vynzo_match_start', String(Date.now()));
+      else localStorage.removeItem('vynzo_match_start');
+      window.location.href = `${baseUrl}?car=${car.key}`;
+    }
+
+    // ==================== STAR PASS (BOOYAH PASS STYLE) ====================
+    const starPassModal = document.getElementById('star-pass-modal');
+    function openStarPass() {
+      if (STAR_PASS_URL && STAR_PASS_URL.trim() !== '') {
+        window.location.href = STAR_PASS_URL;
+      } else {
+        starPassModal.classList.add('open');
+      }
+    }
+    document.getElementById('menu-star-pass').addEventListener('click', openStarPass);
+    document.getElementById('tab-star-pass').addEventListener('click', openStarPass);
+    document.getElementById('close-star-pass').addEventListener('click', () => starPassModal.classList.remove('open'));
+    document.getElementById('btn-open-pass-page').addEventListener('click', () => {
+      if (STAR_PASS_URL && STAR_PASS_URL.trim() !== '') window.location.href = STAR_PASS_URL;
+      else showToast('⭐ Star Pass page link coming soon!');
+    });
+    starPassModal.addEventListener('click', (e) => { if (e.target === starPassModal) starPassModal.classList.remove('open'); });
+
+    // ==================== UPGRADE SYSTEM ====================
+    const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
+    let upgrades = {};
+    try { upgrades = JSON.parse(localStorage.getItem('vynzo_upgrades_v2') || '{}'); } catch { upgrades = {}; }
+    const saveUpgrades = () => localStorage.setItem('vynzo_upgrades_v2', JSON.stringify(upgrades));
+    const UPG_OPTIONS = [
+      { id: 'speed', label: '⚡ Speed Upgrade', cost: 5000 },
+      { id: 'damage', label: '🛡️ Damage Upgrade', cost: 5500 },
+      { id: 'power', label: '🔥 Power Upgrade', cost: 6000 }
+    ];
+    function formatRem(endMs) {
+      const diff = endMs - Date.now();
+      if (diff <= 0) return null;
+      return `${Math.floor(diff / 86400000)}d ${Math.floor((diff % 86400000) / 3600000)}h`;
+    }
+    const upgModal = document.getElementById('upgrade-modal');
+    function renderUpgradeModal() {
+      const car = CARS[currentIdx];
+      if (!upgrades[car.key]) upgrades[car.key] = {};
+      const st = upgrades[car.key];
+      const box = upgModal.querySelector('.modal-box');
+      if (!box) return;
+      box.innerHTML = `
+        <div class="modal-head">
+          <h2>🔧 Upgrade: ${car.name}</h2>
+          <button class="close-btn" id="close-upg-dyn">✕</button>
+        </div>
+        ${UPG_OPTIONS.map(o => {
+          const left = st[o.id] ? formatRem(st[o.id]) : null;
+          return `
+            <div class="upg-item">
+              <div class="upg-info">
+                <h4>${o.label}</h4>
+                <p>${left ? `Updating in lobby (${left} left)` : 'Duration: 3 Days • Visual Lobby Upgrade'}</p>
+              </div>
+              <button class="upg-buy" data-upg="${o.id}" ${left ? 'disabled' : ''}>
+                ${left ? 'UPDATING' : `${o.cost.toLocaleString()} 🪙`}
+              </button>
+            </div>
+          `;
+        }).join('')}
+      `;
+      document.getElementById('close-upg-dyn').addEventListener('click', () => upgModal.classList.remove('open'));
+      box.querySelectorAll('.upg-buy[data-upg]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const opt = UPG_OPTIONS.find(x => x.id === btn.dataset.upg);
+          if (!opt) return;
+          if (coins < opt.cost) { showToast(`⚠️ Need ${opt.cost.toLocaleString()} 🪙 to upgrade!`); return; }
+          coins -= opt.cost; saveCoins();
+          upgrades[car.key][opt.id] = Date.now() + THREE_DAYS_MS;
+          saveUpgrades(); renderUpgradeModal(); updateCarBadge();
+          showToast(`${opt.label} Started! (3 Days)`);
+        });
+      });
+    }
+    upgModal.addEventListener('click', (e) => { if (e.target === upgModal) upgModal.classList.remove('open'); });
+
+    // ==================== MY GARAGE & COLLECTION (ALL / OWNED / LOCKED) ====================
+    const garageListModal = document.getElementById('garage-list-modal');
+    let garageFilter = 'all';
+
+    document.querySelectorAll('.f-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.f-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        garageFilter = tab.dataset.filter;
+        renderCarList();
+      });
+    });
+
+    function renderCarList() {
+      const box = document.getElementById('car-list-container');
+      box.innerHTML = '';
+      CARS.forEach((c, idx) => {
+        const owned = isCarOwned(c.key);
+        if (garageFilter === 'owned' && !owned) return;
+        if (garageFilter === 'locked' && owned) return;
+        const active = idx === currentIdx;
+
+        const row = document.createElement('div');
+        row.style.cssText = `
+          display:flex;justify-content:space-between;align-items:center;
+          padding:11px 13px;border-radius:12px;cursor:pointer;
+          background:${active ? 'rgba(250,204,21,0.16)' : 'rgba(30,41,59,0.82)'};
+          border:1.5px solid ${active ? '#facc15' : (owned ? 'rgba(56,189,248,0.35)' : 'rgba(255,255,255,0.12)')};
+        `;
+        row.innerHTML = `
+          <div>
+            <div style="font-size:13.5px;font-weight:900;color:${active ? '#facc15' : '#fff'};">
+              ${owned ? '✅' : '🔒'} ${c.name}
+            </div>
+            <div style="font-size:10px;color:#94a3b8;">${c.tag} • ${owned ? 'Owned in your ID' : `Price: ${c.price.toLocaleString()} 🪙`}</div>
+          </div>
+          <span style="font-size:10.5px;font-weight:900;padding:5px 10px;border-radius:8px;background:${active ? '#facc15' : (owned ? 'rgba(56,189,248,0.22)' : 'rgba(249,115,22,0.28)')};color:${active ? '#050b18' : (owned ? '#38bdf8' : '#fdba74')};">
+            ${active ? 'EQUIPPED' : (owned ? 'SELECT' : `BUY ${c.price.toLocaleString()}`)}
+          </span>
+        `;
+        row.addEventListener('click', () => {
+          if (owned) {
+            showCar(idx);
+            garageListModal.classList.remove('open');
+          } else {
+            if (coins < c.price) {
+              showToast(`⚠️ Need ${c.price.toLocaleString()} 🪙 to unlock ${c.name}!`);
+              return;
+            }
+            coins -= c.price;
+            saveCoins();
+            ownedCars.push(c.key);
+            saveOwnedCars();
+            showToast(`🎉 Unlocked ${c.name}! Added to your ID!`);
+            showCar(idx);
+            renderCarList();
+          }
+        });
+        box.appendChild(row);
+      });
+    }
+    document.getElementById('close-garage-list').addEventListener('click', () => garageListModal.classList.remove('open'));
+    garageListModal.addEventListener('click', (e) => { if (e.target === garageListModal) garageListModal.classList.remove('open'); });
+
+    function updateCarBadge(extraText = '') {
+      const car = CARS[currentIdx];
+      const owned = isCarOwned(car.key);
+      const pill = document.getElementById('car-info-pill');
+      if (pill) {
+        const rightTxt = extraText || (owned ? '✅ OWNED' : `🔒 ${car.price.toLocaleString()} 🪙`);
+        pill.innerHTML = `${car.name} <span style="color:${owned ? '#4ade80' : '#facc15'};font-size:10px;margin-left:6px;">${rightTxt}</span>`;
+      }
+    }
+
+    // ==================== TRANSPARENT 3D SCENE (HORIZONTAL-ONLY 360°) ====================
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(4.8, 1.8, 6.2);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setClearColor(0x000000, 0);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.3;
+    document.body.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.enablePan = false;
+    controls.enableZoom = true;
+    controls.minDistance = 3.2;
+    controls.maxDistance = 11.5;
+
+    const LOCKED_ANGLE = Math.PI / 2.28;
+    controls.minPolarAngle = LOCKED_ANGLE;
+    controls.maxPolarAngle = LOCKED_ANGLE;
+
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.9;
+    controls.target.set(0, 0.65, 0);
+
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x334155, 2.2));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.4);
+    keyLight.position.set(5, 10, 7);
+    scene.add(keyLight);
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.5);
+    rimLight.position.set(-6, 4, -5);
+    scene.add(rimLight);
+
+    const gltfLoader = new GLTFLoader();
+    gltfLoader.setCrossOrigin('anonymous');
+    const carHolder = new THREE.Group();
+    scene.add(carHolder);
+
+   // ==================== DANCING CHARACTER (SAYURI) ====================
+    const dancerClock = new THREE.Clock();
+    let dancerMixer = null;
+
+    async function loadLobbyDancer() {
+      try {
+        const { blobUrl } = await fetchModelWithCache(DANCER_URL);
+        gltfLoader.load(blobUrl, (gltf) => {
+          const raw = gltf.scene;
+          const wrapper = new THREE.Group();
+          wrapper.add(raw);
+          raw.updateMatrixWorld(true);
+          const box = new THREE.Box3().setFromObject(raw);
+          const size = new THREE.Vector3(); box.getSize(size);
+          const maxDim = Math.max(size.x, size.y, size.z);
+          const safeScale = (maxDim > 0 && isFinite(maxDim)) ? (1.65 / maxDim) : 0.01;
+          raw.scale.setScalar(safeScale);
+          raw.updateMatrixWorld(true);
+          const sb = new THREE.Box3().setFromObject(raw);
+          const center = new THREE.Vector3(); sb.getCenter(center);
+          raw.position.x -= center.x; raw.position.z -= center.z; raw.position.y -= sb.min.y;
+          wrapper.position.set(2.3, 0, 0.7);
+          wrapper.rotation.y = -0.35;
+          scene.add(wrapper);
+          if (gltf.animations && gltf.animations.length > 0) {
+            dancerMixer = new THREE.AnimationMixer(raw);
+            dancerMixer.clipAction(gltf.animations[0]).setLoop(THREE.LoopRepeat).play();
+          }
+        }, undefined, () => {});
+      } catch {}
+    }
+    loadLobbyDancer();
+
+    // ==================== VEHICLE LOADER ====================
+    let currentCarMesh = null, currentBlobUrl = null, carLoadToken = 0;
+
+    async function showCar(index) {
+      currentIdx = (index + CARS.length) % CARS.length;
+      const myToken = ++carLoadToken;
+      localStorage.setItem('vynzo_last_car', String(currentIdx));
+      const cfg = CARS[currentIdx];
+      updateCarBadge('Loading...');
+      const loadStatus = document.getElementById('load-status');
+      if (loadStatus) loadStatus.textContent = `Loading ${cfg.name}...`;
+
+      try {
+        const { blobUrl, fromCache } = await fetchModelWithCache(cfg.url);
+        if (myToken !== carLoadToken) { URL.revokeObjectURL(blobUrl); return; }
+        if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl);
+        currentBlobUrl = blobUrl;
+
+        return await new Promise(resolve => {
+          gltfLoader.load(blobUrl, (gltf) => {
+            if (myToken !== carLoadToken) { resolve(); return; }
+            if (currentCarMesh) carHolder.remove(currentCarMesh);
+            const model = gltf.scene;
+            const box = new THREE.Box3().setFromObject(model);
+            const size = new THREE.Vector3(); box.getSize(size);
+            const maxDim = Math.max(size.x, size.y, size.z);
+            model.scale.setScalar(maxDim > 0 ? cfg.scaleLen / maxDim : 1);
+            const sb = new THREE.Box3().setFromObject(model);
+            const c = new THREE.Vector3(); sb.getCenter(c);
+            model.position.x -= c.x; model.position.z -= c.z; model.position.y -= sb.min.y;
+            model.rotation.y = cfg.rotY;
+            currentCarMesh = model;
+            carHolder.add(model);
+            updateCarBadge(fromCache ? (isCarOwned(cfg.key) ? '✅ OWNED' : `🔒 ${cfg.price.toLocaleString()} 🪙`) : '✓ Cached');
+            resolve();
+          }, undefined, () => {
+            if (myToken === carLoadToken) updateCarBadge('Failed to load');
+            resolve();
+          });
+        });
+      } catch {
+        if (myToken === carLoadToken) updateCarBadge('Offline');
+      }
+    }
+
+    // ==================== FIREBASE LIVE WORLD CHAT ====================
+    const chatBox = document.getElementById('chat-messages');
+    const chatPreview = document.getElementById('chat-preview');
+    const chatInput = document.getElementById('chat-input');
+    let chatRef = null;
+
+    try {
+      const app = initializeApp({ databaseURL: FIREBASE_DB_URL });
+      const db = getDatabase(app);
+      chatRef = ref(db, 'world_chat/messages');
+      onChildAdded(query(chatRef, limitToLast(30)), (snap) => {
+        const m = snap.val();
+        if (!m || !m.text) return;
+        const isMe = m.name === playerName;
+        const div = document.createElement('div');
+        div.className = `chat-msg ${isMe ? 'me' : ''}`;
+        div.innerHTML = `<strong>${m.name}:</strong> ${m.text}`;
+        chatBox.appendChild(div);
+        chatBox.scrollTop = chatBox.scrollHeight;
+        if (chatPreview) chatPreview.innerHTML = `<strong>${m.name}:</strong> ${m.text}`;
+      });
+    } catch {}
+
+    function sendChatMessage() {
+      const txt = chatInput.value.trim();
+      if (!txt || !chatRef) return;
+      push(chatRef, { name: playerName || 'Player', text: txt, ts: Date.now() });
+      chatInput.value = '';
+    }
+    document.getElementById('chat-send').addEventListener('click', sendChatMessage);
+    chatInput.addEventListener('keydown', e => { if (e.key === 'Enter') sendChatMessage(); });
+
+    // ==================== BUTTON EVENTS ====================
+    document.getElementById('prev-car').addEventListener('click', () => showCar(currentIdx - 1));
+    document.getElementById('next-car').addEventListener('click', () => showCar(currentIdx + 1));
+
+    const openGarage = () => { renderCarList(); garageListModal.classList.add('open'); };
+    const openUpgrade = () => { renderUpgradeModal(); upgModal.classList.add('open'); };
+    const openChat = () => document.getElementById('chat-modal').classList.add('open');
+    const openModes = () => document.getElementById('mode-modal').classList.add('open');
+    const openTerms = () => document.getElementById('terms-modal').classList.add('open');
+
+    document.getElementById('menu-garage').addEventListener('click', openGarage);
+    document.getElementById('tab-garage').addEventListener('click', openGarage);
+    document.getElementById('menu-upgrade').addEventListener('click', openUpgrade);
+    document.getElementById('tab-upgrade').addEventListener('click', openUpgrade);
+    document.getElementById('menu-world').addEventListener('click', openChat);
+    document.getElementById('tab-chat').addEventListener('click', openChat);
+    document.getElementById('chat-mini-bar').addEventListener('click', openChat);
+    document.getElementById('menu-modes').addEventListener('click', openModes);
+    document.getElementById('map-preview-card').addEventListener('click', openModes);
+    document.getElementById('btn-start-png').addEventListener('click', openModes);
+    document.getElementById('menu-terms').addEventListener('click', openTerms);
+
+    document.getElementById('close-mode').addEventListener('click', () => document.getElementById('mode-modal').classList.remove('open'));
+    document.getElementById('close-chat').addEventListener('click', () => document.getElementById('chat-modal').classList.remove('open'));
+    document.getElementById('close-terms').addEventListener('click', () => document.getElementById('terms-modal').classList.remove('open'));
+
+    document.getElementById('mode-city').addEventListener('click', () => launchMatch(CITY_MODE_URL));
+    document.getElementById('mode-mountain').addEventListener('click', () => launchMatch(MOUNTAIN_MODE_URL));
+    document.getElementById('mode-ny').addEventListener('click', () => launchMatch(NY_MODE_URL));
+
+    // ==================== INSTANT LOBBY OPEN & ANIMATE ====================
+    const loader = document.getElementById('loader');
+    loader.style.opacity = '0';
+    setTimeout(() => loader.style.display = 'none', 250);
+
+    showCar(currentIdx);
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (dancerMixer) dancerMixer.update(dancerClock.getDelta());
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
