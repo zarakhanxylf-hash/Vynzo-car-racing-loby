@@ -62,7 +62,7 @@
       0%, 100% { box-shadow: 0 0 6px rgba(56,189,248,0.32), inset 0 0 5px rgba(56,189,248,0.1); border-color: rgba(56,189,248,0.45); }
       50% { box-shadow: 0 0 14px rgba(250,204,21,0.58), inset 0 0 8px rgba(250,204,21,0.18); border-color: rgba(250,204,21,0.88); }
     }
-    @keyframes starPassPulse {
+    @keyframes eventPulse {
       0%, 100% { box-shadow: 0 0 10px rgba(250,204,21,0.55), 0 0 20px rgba(249,115,22,0.35); transform: scale(1); }
       50% { box-shadow: 0 0 18px rgba(250,204,21,0.9), 0 0 28px rgba(249,115,22,0.65); transform: scale(1.03); }
     }
@@ -135,27 +135,27 @@
     }
     .icon-btn:active { transform: scale(0.92); background: #38bdf8; color: #050b18; }
 
-    /* ========== LEFT MENU & STAR PASS (BOOYAH PASS STYLE) ========== */
+    /* ========== LEFT MENU & SPIN EVENTS ========== */
     #left-menu {
       position: fixed; top: 62px; left: 12px; z-index: 25;
       display: flex; flex-direction: column; gap: 7px;
     }
-    .star-pass-btn {
-      display: flex; align-items: center; gap: 8px; width: 146px;
+    .spin-event-btn {
+      display: flex; align-items: center; gap: 8px; width: 150px;
       padding: 9px 11px; border-radius: 10px; cursor: pointer;
       background: linear-gradient(135deg, #facc15 0%, #f97316 55%, #ef4444 100%);
       border: 1.5px solid #fef08a;
       color: #050b18; font-size: 11px; font-weight: 900; letter-spacing: 0.7px; text-transform: uppercase;
-      animation: starPassPulse 2.4s ease-in-out infinite;
+      animation: eventPulse 2.4s ease-in-out infinite;
       position: relative;
     }
-    .star-pass-btn .sp-badge {
+    .spin-event-btn .sp-badge {
       position: absolute; top: -6px; right: -4px;
       padding: 2px 5px; border-radius: 6px; font-size: 8px; font-weight: 900;
       background: #0f172a; color: #facc15; border: 1px solid #facc15;
     }
     .menu-btn {
-      display: flex; align-items: center; gap: 8px; width: 146px;
+      display: flex; align-items: center; gap: 8px; width: 150px;
       padding: 7px 11px; border-radius: 8px; cursor: pointer;
       background: rgba(15,23,42,0.86); backdrop-filter: blur(6px);
       border-left: 3px solid #facc15;
@@ -179,7 +179,7 @@
       box-shadow: 0 0 12px rgba(56,189,248,0.38);
     }
     .nav-arrow:active { transform: translateY(-50%) scale(0.88); }
-    #prev-car { left: 168px; }
+    #prev-car { left: 172px; }
     #next-car { right: 174px; }
 
     #map-preview-card {
@@ -410,11 +410,11 @@
 
   <div id="toast">🎁 +10 Coins Added!</div>
 
-  <!-- Left Menu (with Booyah Pass style STAR PASS) -->
+  <!-- Left Menu (with SPIN EVENTS button connected) -->
   <div id="left-menu">
-    <button class="star-pass-btn" id="menu-star-pass">
-      <span>⭐</span> STAR PASS
-      <span class="sp-badge">S1</span>
+    <button class="spin-event-btn" id="menu-spin-events">
+      <span>🎰</span> SPIN EVENTS
+      <span class="sp-badge">NEW</span>
     </button>
     <button class="menu-btn" id="menu-garage"><span>🚗</span> My Garage</button>
     <button class="menu-btn" id="menu-upgrade"><span>🔧</span> Upgrade</button>
@@ -449,7 +449,7 @@
   <div id="bottom-bar">
     <button class="nav-tab active" id="tab-home">🏠 HOME</button>
     <button class="nav-tab" id="tab-garage">🚗 GARAGE</button>
-    <button class="nav-tab" id="tab-star-pass">⭐ PASS</button>
+    <button class="nav-tab" id="tab-spin-events">🎰 EVENTS</button>
     <button class="nav-tab" id="tab-upgrade">🔧 UPGRADE</button>
     <button class="nav-tab" id="tab-chat">💬 CHAT</button>
   </div>
@@ -480,28 +480,6 @@
         <input type="date" id="inp-dob" class="form-input" />
       </div>
       <button class="primary-btn" id="save-profile-btn">ENTER LOBBY</button>
-    </div>
-  </div>
-
-  <!-- Star Pass Modal (Placeholder until you link your dedicated Star Pass page) -->
-  <div class="modal-bg" id="star-pass-modal">
-    <div class="modal-box" style="max-width:460px;">
-      <div class="modal-head">
-        <h2>⭐ VYNZO STAR PASS — Season 1</h2>
-        <button class="close-btn" id="close-star-pass">✕</button>
-      </div>
-      <div style="padding:14px;border-radius:14px;background:linear-gradient(135deg,rgba(250,204,21,0.18),rgba(249,115,22,0.12));border:1px solid rgba(250,204,21,0.45);margin-bottom:12px;">
-        <h3 style="font-size:15px;color:#facc15;margin-bottom:6px;">🔥 Exclusive Rewards & Supercars</h3>
-        <p style="font-size:11.5px;color:#e2e8f0;line-height:1.5;">
-          Complete racing tasks across City Pro, Alps Mountain & New York Night to unlock Star Pass levels, bonus coins, and exclusive vehicles!
-        </p>
-      </div>
-      <div style="font-size:11px;color:#94a3b8;margin-bottom:10px;text-align:center;">
-        Notun Star Pass page banano hole code-er <code>STAR_PASS_URL</code>-e link bosiye dilei direct open hobe.
-      </div>
-      <button class="primary-btn" id="btn-open-pass-page" style="background:linear-gradient(90deg,#facc15,#f97316);color:#050b18;">
-        ⭐ OPEN STAR PASS (COMING SOON)
-      </button>
     </div>
   </div>
 
@@ -574,7 +552,7 @@
     </div>
   </div>
 
-  <!-- Terms Modal -->
+  <!-- Terms & Conditions Modal (with External Link Button) -->
   <div class="modal-bg" id="terms-modal">
     <div class="modal-box" style="max-width:500px;">
       <div class="modal-head">
@@ -586,9 +564,12 @@
         <p>VYNZO CAR RACING is an entertainment-only 3D racing game. Keep World Chat respectful—no abusive language or spam.</p>
         <h4>2. Profile, UID & Owned Vehicles</h4>
         <p>Your display name, player ID, DP, and unlocked vehicles are stored locally on your device for lobby display.</p>
-        <h4>3. Virtual Coins & Star Pass</h4>
-        <p>All coins, upgrades, and Star Pass rewards are virtual in-game items with no real-world monetary value.</p>
+        <h4>3. Virtual Coins & Spin Events</h4>
+        <p>All coins, upgrades, and Spin Event prizes are virtual in-game items with no real-world monetary value.</p>
       </div>
+      <button class="primary-btn" id="btn-open-terms-link" style="margin-top:12px;">
+        📄 VIEW FULL TERMS & CONDITIONS PAGE →
+      </button>
     </div>
   </div>
 
@@ -618,10 +599,11 @@
     const CITY_MODE_URL = "https://zarakhanxylf-hash.github.io/index.html/";
     const MOUNTAIN_MODE_URL = "https://zarakhanxylf-hash.github.io/Mountain-car-racing-/";
     const NY_MODE_URL = "https://zarakhanxylf-hash.github.io/vynzo-3d-car-game-/";
+    const SPIN_EVENTS_URL = "https://zarakhanxylf-hash.github.io/Vynzo-car-event-/";
     const DANCER_URL = "https://raw.githubusercontent.com/zarakhanxylf-hash/New-model-map-charector-/main/sayuri_dans.glb";
 
-    // Notun Star Pass (Booyah Pass style) page banale sudhu ei link-ta bosiye dao:
-    const STAR_PASS_URL = ""; // Example: "https://zarakhanxylf-hash.github.io/vynzo-star-pass/"
+    // Tomar Terms & Conditions page-er external link ekhane bosiye dao:
+    const TERMS_URL = ""; // Example: "https://zarakhanxylf-hash.github.io/vynzo-terms/"
 
     // 7 Vehicles with Ownership Price (0 = Free/Starter Owned)
     const CARS = [
@@ -634,7 +616,7 @@
       { key: "algerian_bus", name: "Van Hool A500 Bus", tag: "Heavy City Bus", price: 3000, scaleLen: 6.2, rotY: Math.PI, url: "https://raw.githubusercontent.com/zarakhanxylf-hash/Home-/main/van_hool_a500_algerian_bus.glb" }
     ];
 
-    // Unique Player ID & Owned Cars List (ID-wise saved locally)
+    // Unique Player ID & Owned Cars List
     let playerUid = localStorage.getItem('vynzo_player_uid');
     if (!playerUid) {
       playerUid = 'VYNZO-' + Math.floor(10000 + Math.random() * 89999);
@@ -742,7 +724,7 @@
     }
 
     document.addEventListener('click', (e) => {
-      if (e.target.closest('button, .menu-btn, .star-pass-btn, .nav-tab, .nav-arrow, .icon-btn, .profile-box, .mode-card, #map-preview-card, #chat-mini-bar, #btn-start-png, .close-btn, .primary-btn, .upg-buy, .f-tab')) {
+      if (e.target.closest('button, .menu-btn, .spin-event-btn, .nav-tab, .nav-arrow, .icon-btn, .profile-box, .mode-card, #map-preview-card, #chat-mini-bar, #btn-start-png, .close-btn, .primary-btn, .upg-buy, .f-tab')) {
         playClickSound();
       }
     }, true);
@@ -862,7 +844,7 @@
     });
     closeProfileBtn.addEventListener('click', () => profileModal.classList.remove('open'));
 
-    // ==================== COINS & MATCH LAUNCH (WITH OWNED CHECK) ====================
+    // ==================== COINS & MATCH LAUNCH ====================
     let coins = Number(localStorage.getItem('vynzo_coins'));
     if (isNaN(coins) || coins < 0) coins = 6000;
     const coinDisp = document.getElementById('coin-display');
@@ -898,7 +880,7 @@
     function launchMatch(baseUrl) {
       const car = CARS[currentIdx];
       if (!isCarOwned(car.key)) {
-        showToast(`🔒 Unlock ${car.name} in My Garage first!`);
+        showToast(`🔒 Unlock ${car.name} in My Garage or Spin Events!`);
         openGarage();
         return;
       }
@@ -907,23 +889,20 @@
       window.location.href = `${baseUrl}?car=${car.key}`;
     }
 
-    // ==================== STAR PASS (BOOYAH PASS STYLE) ====================
-    const starPassModal = document.getElementById('star-pass-modal');
-    function openStarPass() {
-      if (STAR_PASS_URL && STAR_PASS_URL.trim() !== '') {
-        window.location.href = STAR_PASS_URL;
-      } else {
-        starPassModal.classList.add('open');
-      }
+    // ==================== SPIN EVENTS & TERMS LINKS ====================
+    function openSpinEvents() {
+      window.location.href = SPIN_EVENTS_URL;
     }
-    document.getElementById('menu-star-pass').addEventListener('click', openStarPass);
-    document.getElementById('tab-star-pass').addEventListener('click', openStarPass);
-    document.getElementById('close-star-pass').addEventListener('click', () => starPassModal.classList.remove('open'));
-    document.getElementById('btn-open-pass-page').addEventListener('click', () => {
-      if (STAR_PASS_URL && STAR_PASS_URL.trim() !== '') window.location.href = STAR_PASS_URL;
-      else showToast('⭐ Star Pass page link coming soon!');
+    document.getElementById('menu-spin-events').addEventListener('click', openSpinEvents);
+    document.getElementById('tab-spin-events').addEventListener('click', openSpinEvents);
+
+    document.getElementById('btn-open-terms-link').addEventListener('click', () => {
+      if (TERMS_URL && TERMS_URL.trim() !== '') {
+        window.open(TERMS_URL, '_blank');
+      } else {
+        showToast('📜 Add your Terms URL in TERMS_URL inside the code!');
+      }
     });
-    starPassModal.addEventListener('click', (e) => { if (e.target === starPassModal) starPassModal.classList.remove('open'); });
 
     // ==================== UPGRADE SYSTEM ====================
     const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
@@ -1098,7 +1077,7 @@
     const carHolder = new THREE.Group();
     scene.add(carHolder);
 
-   // ==================== DANCING CHARACTER (SAYURI) ====================
+    // ==================== DANCING CHARACTER (SAYURI) ====================
     const dancerClock = new THREE.Clock();
     let dancerMixer = null;
 
